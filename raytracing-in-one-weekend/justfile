@@ -1,0 +1,10 @@
+set shell := ["nu", "-c"]
+
+default: run
+
+build:
+	scons
+
+run: build
+	./bin/raycasting.exe o> ./bin/image.ppm
+
