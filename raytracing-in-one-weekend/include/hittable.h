@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Ray.h"
+#include "ray.h"
 
 class Hit_Record {
 	public:
@@ -12,5 +12,6 @@ class Hit_Record {
 class Hittable {
 	public:
 	virtual ~hittable() = default;
+	// tmin and tmax defines where hit counts so tmin < t < tmax
 	virtual bool hit(const Ray& r, double ray_tmin, double ray_tmax, Hit_Record& rec) const = 0;
 }
