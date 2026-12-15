@@ -18,3 +18,4 @@ class ray {
 	point3 orig;
 	vec3 dir;
 };
+
