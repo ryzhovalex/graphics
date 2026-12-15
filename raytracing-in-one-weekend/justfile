@@ -7,7 +7,7 @@ build:
 	scons
 
 run: build
-	./bin/raycasting.exe o> ./bin/image.ppm
+	./bin/Raycasting.exe o> ./bin/image.ppm
 	{{tev_path}} ./bin/image.ppm
 
 

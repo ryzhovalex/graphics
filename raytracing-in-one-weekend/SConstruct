@@ -7,4 +7,4 @@ env = Environment(
 )
 VariantDir('int', 'src', duplicate=0)
 sources = Glob('int/*.cpp')
-env.Program(target='bin/raycasting', source=sources)
+env.Program(target='bin/Raycasting', source=sources)

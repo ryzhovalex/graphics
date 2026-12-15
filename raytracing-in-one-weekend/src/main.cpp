@@ -1,27 +1,27 @@
 // Camera sits at the origin (0,0,0)
-// For each pixel a ray starts at the origin (0,0,0), and shoots toward negative Z of (0,0,-1)
-// Along the ray, t is the distance traveled
+// For each pixel a Ray starts at the origin (0,0,0), and shoots toward negative Z of (0,0,-1)
+// Along the Ray, t is the distance traveled
 // The position at distance t is r.at(t) = origin + t * direction
 //
-// When the ray intersects the sphere, hit_sphere returns the smallest positive t,
-// i.e. the first point where the ray touches the front surface of the sphere.
-// So r.at(t) is the exact 3D point on the surface of the sphere where the ray hit.
+// When the Ray intersects the sphere, hit_sphere returns the smallest positive t,
+// i.e. the first point where the Ray touches the front surface of the sphere.
+// So r.at(t) is the exact 3D point on the surface of the sphere where the Ray hit.
 
 #include <iostream>
 #include "base.h"
-#include "vec3.h"
+#include "vector.h"
 #include "color.h"
 #include "ray.h"
 
-// We are testing to see if a ray intersects with the sphere by solving the quadratic equation
+// We are testing to see if a Ray intersects with the sphere by solving the quadratic equation
 // and seeing if a solution exists.
 //
 // But the problem is that the current solution doesn't distinguish between objects in front
 // of the camera and objects behind the camera.
-bool hit_sphere_v1(const point3& center, double radius, const ray& r) {
+bool hit_sphere_v1(const Point3& center, double radius, const Ray& r) {
 	// Quadratic equation: d*d * t^2 - 2*d*(c-q) * t + (c-q)*(c-q) - r^2 = 0
 	// oc = c - q
-	vec3 oc = center - r.origin();
+	Vector3 oc = center - r.origin();
 	// then: d*d * t^2 - 2*d*oc * t + oc^2 - r^2 = 0
 	
 	// a = d*d
@@ -39,8 +39,8 @@ bool hit_sphere_v1(const point3& center, double radius, const ray& r) {
 
 // Second version introduces calculated hit point `t` which we need to calculate normals, and thus
 // shading.
-double hit_sphere_v2(const point3& center, double radius, const ray& r) {
-	vec3 oc = center - r.origin();
+double hit_sphere_v2(const Point3& center, double radius, const Ray& r) {
+	Vector3 oc = center - r.origin();
 	auto a = dot(r.direction(), r.direction());
 	auto b = -2.0 * dot(r.direction(), oc);
 	auto c = dot(oc, oc) - radius*radius;
@@ -59,8 +59,8 @@ double hit_sphere_v2(const point3& center, double radius, const ray& r) {
 }
 
 // The simplified version by algebra tricks.
-double hit_sphere(const point3& center, double radius, const ray& r) {
-	vec3 oc = center - r.origin();
+double hit_sphere(const Point3& center, double radius, const Ray& r) {
+	Vector3 oc = center - r.origin();
 	// length_squared() does the dot product of a vector with itself behind the scenes
 	// so it is a valid replacement for dot(r.direction(), r.direction())
 	auto a = r.direction().length_squared();
@@ -82,23 +82,23 @@ double hit_sphere(const point3& center, double radius, const ray& r) {
 	}
 }
 
-color ray_color(const ray& r) {
-	auto t = hit_sphere(point3(0,0,-1), 0.5, r); 
+Color ray_color(const Ray& r) {
+	auto t = hit_sphere(Point3(0,0,-1), 0.5, r); 
 	if (t > 0.0) {
 		// N — surface normal. Unit-vector, points straight outward from the surface of the sphere.
 		//
-		// vec3(0,0,-1) is the center of the sphere by our choice
+		// Vector3(0,0,-1) is the center of the sphere by our choice
 		//
 		// Subtracting HitPoint - SphereCenter creates a vector that starts at the sphere center
 		// and points straight outward to the hit point on the surface. This is the definition of
 		// *outward surface normal*:
-		// - If ray hits front of the sphere, facing the camera, this vector points toward the
+		// - If Ray hits front of the sphere, facing the camera, this vector points toward the
 		//   camera +Z
-		// - If ray hits the top, it points up +Y
-		// - If ray hits the right side, it points right +X
+		// - If Ray hits the top, it points up +Y
+		// - If Ray hits the right side, it points right +X
 		//
 		// And we do unit_vector since we're interested only in the direction.
-		vec3 N = unit_vector(r.at(t) - vec3(0,0,-1));
+		Vector3 N = unit_vector(r.at(t) - Vector3(0,0,-1));
 
 		// Since N.z = +1 at the center, blue = 0.5 * (1+1) = 1.0 → the front center of the sphere
 		// appears bright blue.
@@ -107,16 +107,20 @@ color ray_color(const ray& r) {
 		// of (1,0,0).
 		// And we add +1 to move normalized values into positive territory and shrink them by half
 		// to ensure they are in valid 0..1 range of rgb value.
-		return 0.5 * color(N.x()+1, N.y()+1, N.z()+1);
+		return 0.5 * Color(N.x()+1, N.y()+1, N.z()+1);
 
 		// **The normal always points outward from the sphere's center toward the hit point
 		//   on the surface.**
+		//
+		// Why do we even need normal? For now it allows us to do *fake 3D shading*, by telling
+		// us which way each part of the surface faces, essentially at the each point of Ray
+		// hit.
 	}
 
-	vec3 unit_direction = unit_vector(r.direction());
+	Vector3 unit_direction = unit_vector(r.direction());
 	auto a = 0.5*(unit_direction.y() + 1.0);
 	// classic lerp
-	return (1.0-a)*color(1.0, 1.0, 1.0) + a*color(0.5, 0.7, 1.0);
+	return (1.0-a)*Color(1.0, 1.0, 1.0) + a*Color(0.5, 0.7, 1.0);
 }
 
 int main() {
@@ -137,18 +141,19 @@ int main() {
 	// If you're wondering why we don't just use aspect_ratio when computing viewport_width, it's because the value set toaspect_ratio is the ideal ratio, it may not be the actual ratio between image_width and image_height. If image_height wasallowed to be real valued—rather than just an integer—then it would be fine to use aspect_ratio. But the actual ratiobetween image_width and image_height can vary based on two parts of the code. First, image_height is rounded down tothe nearest integer, which can increase the ratio. Second, we don't allow image_height to be less than one, which canalso change the actual aspect ratio.
 
 	auto focal_length = 1.0;
-	auto camera_center = point3(0, 0, 0);
+	auto camera_center = Point3(0, 0, 0);
 
 	// calculate vectors across horizontal and down vertical viewport edges
-	auto viewport_u = vec3(viewport_width, 0, 0);
-	auto viewport_v = vec3(0, -viewport_height, 0);
+	auto viewport_u = Vector3(viewport_width, 0, 0);
+	auto viewport_v = Vector3(0, -viewport_height, 0);
 
 	// calculate horizontal and vertical delta vectors from pixel to pixel 
 	auto pixel_delta_u = viewport_u / image_width;
 	auto pixel_delta_v = viewport_v / image_height;
 
 	// calculate location of upper left pixel
-	auto viewport_upper_left = camera_center - vec3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
+	auto viewport_upper_left = 
+		camera_center - Vector3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
 	auto pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 
 	
@@ -161,9 +166,9 @@ int main() {
 		for (int i = 0; i < image_width; i++) {
 			auto pixel_center = pixel00_loc + (i * pixel_delta_u) + (j * pixel_delta_v);
 			auto ray_direction = pixel_center - camera_center;
-			ray r(camera_center, ray_direction);
+			Ray r(camera_center, ray_direction);
 
-			color pixel_color = ray_color(r);
+			Color pixel_color = ray_color(r);
 			write_color(std::cout, pixel_color);
 		}
 	}

@@ -1,11 +1,11 @@
 #pragma once
 
-#include "vec3.h"
+#include "vector.h"
 #include <iostream>
 
-using color = vec3;
+using Color = Vector3;
 
-void write_color(std::ostream& out, const color& pixel_color) {
+void write_color(std::ostream& out, const Color& pixel_color) {
 	auto r = pixel_color.x();
 	auto g = pixel_color.y();
 	auto b = pixel_color.z();
@@ -15,7 +15,8 @@ void write_color(std::ostream& out, const color& pixel_color) {
 	int gbyte = int(255.999 * g);
 	int bbyte = int(255.999 * b);
 	
-	// Write out the pixel color components.
+	// Write out the pixel Color components.
 	out << rbyte << ' ' << gbyte << ' ' << bbyte << '\n';
 }
+
 
