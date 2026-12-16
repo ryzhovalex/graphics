@@ -1,25 +1,3 @@
-/*
-Viewport — bridge between 2D image and 3D scene. It is a 2D surface, a rectangle,
-embedded in 3D space in front of the camera that represents the "window" the
-camera looks through.
-
-Each pixel in the 2D image corresponds to a tiny rectangular patch on that 3D viewport.
-
-We need viewport to map every pixel of image to a specific point on this 3D rectangle.
-Then, the ray from the camera center through that point gives the ray direction for 
-given pixel.
-
-Also worth knowing: nothing ever painted on the viewport. The viewport is purely
-a mathematical aiming grid, not a canvas or screen.
-
-So, the sequence:
-1. Camera shoots a ray through a pixel center on the viewport.
-2. The ray passes through the viewport and keeps going into the 3D scene.
-3. It hits a sphere (or misses). The hit determines the color for that pixel.
-4. That color is written to the 2D image (PPM output in our case), *not* on the viewport.
-5. The 2D image is what eventually gets displayed by other tools.
-*/
-
 #pragma once
 
 #include "hittable.h"
@@ -120,9 +98,30 @@ class Camera {
 	}
 
 	Color ray_color(const Ray& r, const Hittable& world) const {
+
+		/*
+		1. The ray hits an object at point rec.p
+		2. It picks a new random direction on the outward hemisphere of `rec.normal`
+		3. It creates a new ray starting at the hit point `rec.p` going in that random dir
+		4. It calls `ray_color` recursively for this bouncing ray
+
+		The final returned color is one, that **attenuated** by the path of bounes that led to it,
+		because of unwrapping recursion.
+
+		So, we are tracing the path of light **backward** from the camera:
+		- the camera ray goes into scene
+		- it bounces around randomly
+		- in the base case, eventually, a bounce path reaches the light source / sky
+		- the color of the pixel is the light, that traveled back along that entire path, reduced
+		  by absorption at each bounce
+		*/
+		
 		Hit_Record rec;
 		if (world.hit(r, Interval(0, infinity), rec)) {
-			return 0.5 * (rec.normal + Color(1,1,1));
+			Vector3 direction = random_on_hemisphere(rec.normal);
+			// recursively keep bouncing until a ray escapes to the sky
+			// every bounce a color is multiplied by 0.5 to simulate energy loss
+			return 0.5 * ray_color(Ray(rec.p, direction), world);
 		}
 		
 		Vector3 unit_direction = unit_vector(r.direction());

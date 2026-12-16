@@ -10,10 +10,6 @@
 
 
 using std::make_shared;
-// Shared pointer is a pointer to some allocted type, with reference-counting semantics.
-// Every time you assign its value to another shared pointer, the reference count is incremented.
-// As shared pointers go out of scope, the reference count is decremented.
-// Once the count goes to zero, the object is safely deleted.
 using std::shared_ptr;
 
 const double infinity = std::numeric_limits<double>::infinity();
@@ -21,6 +17,21 @@ const double pi = 3.1415926535897932385;
 
 inline double degrees_to_radians(double degrees) {
 	return degrees * pi / 180.0;
+}
+
+
+// Random
+
+// Random real in [0,1)
+inline double random_double() {
+	static std::uniform_real_distribution<double> distribution(0.0, 1.0);
+	static std::mt19937 generator;
+	return distribution(generator);
+}
+
+// Random real in [min,max)
+inline double random_double(double min, double max) {
+	return min + (max-min)*random_double();
 }
 
 
@@ -101,14 +112,15 @@ class Vector3 {
         return e[0]*e[0] + e[1]*e[1] + e[2]*e[2];
     }
 
-    bool near_zero() const {
-        // Return true if the vector is close to zero in all dimensions.
-        auto s = 1e-8;
-        return (std::fabs(e[0]) < s) && (std::fabs(e[1]) < s) && (std::fabs(e[2]) < s);
+    static Vector3 random() {
+    	return Vector3(random_double(), random_double(), random_double());
+    }
+
+    static Vector3 random(double min, double max) {
+    	return Vector3(random_double(min, max), random_double(min, max), random_double(min, max));
     }
 };
 
-// Point3 is just an alias for Vector3, but useful for geometric clarity in the code.
 using Point3 = Vector3;
 
 
@@ -154,6 +166,29 @@ inline Vector3 unit_vector(const Vector3& v) {
     return v / v.length();
 }
 
+inline Vector3 random_unit_vector() {
+	while (true) {
+		auto p = Vector3::random(-1,1);
+		auto lensq = p.length_squared();
+		// `1e-160 < lensq` avoids 'bogus vector' [+-inf, +-inf, +-inf] that is received by
+		// normalizing a point very close to (0,0,0), which after squaring can *underflow* to
+		// 0.0.
+		// By picking value 1e-160 we can safely support 64-bit floats.
+		if (1e-160 < lensq && lensq <= 1) {
+			return p / sqrt(lensq);
+		}
+	}
+}
+
+inline Vector3 random_on_hemisphere(const Vector3& normal) {
+	Vector3 on_unit_sphere = random_unit_vector();
+	if (dot(on_unit_sphere, normal) > 0.0) {  // in the same hemisphere as the normal
+		return on_unit_sphere;
+	} else {
+		return -on_unit_sphere;
+	}
+}
+
 
 // Color
 
@@ -192,19 +227,4 @@ class Ray {
 	Point3 orig;
 	Vector3 dir;
 };
-
-
-// Random
-
-// Random real in [0,1)
-inline double random_double() {
-	static std::uniform_real_distribution<double> distribution(0.0, 1.0);
-	static std::mt19937 generator;
-	return distribution(generator);
-}
-
-// Random real in [min,max)
-inline double random_double(double min, double max) {
-	return min + (max-min)*random_double();
-}
 

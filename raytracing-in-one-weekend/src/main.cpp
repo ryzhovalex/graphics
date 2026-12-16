@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include "graphics.h"
 #include "hittable.h"
