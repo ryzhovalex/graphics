@@ -38,6 +38,7 @@ class Camera {
 		for (int j = 0; j < image_height; j++) {
 			for (int i = 0; i < image_width; i++) {
 				auto pixel_center = pixel00_loc + (i * pixel_delta_u) + (j * pixel_delta_v);
+				// Points from camera to the pixel center on our viewport.
 				auto ray_direction = pixel_center - center;
 				Ray r(center, ray_direction);
 	
@@ -83,7 +84,11 @@ class Camera {
 		pixel_delta_v = viewport_v / image_height;
 
 		// calculate location of upper left pixel
-		auto viewport_upper_left = center - Vector3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
+		auto viewport_upper_left = 
+			// move along negative Z-axis to reach the viewport plane
+			center - Vector3(0, 0, focal_length)
+			// move top-left edge to reach the corner
+			- viewport_u/2 - viewport_v/2;
 		pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 	}
 
@@ -98,3 +103,4 @@ class Camera {
 		return (1.0-a)*Color(1.0, 1.0, 1.0) + a*Color(0.5, 0.7, 1.0);
 	}
 };
+

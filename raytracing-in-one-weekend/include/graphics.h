@@ -5,6 +5,7 @@
 #include <limits>
 #include <memory>
 #include <iostream>
+#include <random>
 #include "base.h"
 
 
@@ -185,3 +186,18 @@ class Interval {
 
 const Interval Interval::empty    = Interval(+infinity, -infinity);
 const Interval Interval::universe = Interval(-infinity, +infinity);
+
+
+// Random
+
+// Random real in [0,1)
+inline double random_double() {
+	static std::uniform_real_distribution<double> distribution(0.0, 1.0);
+	static std::mt19937 generator;
+	return distribution(generator);
+}
+
+// Random real in [min,max)
+inline double random_double(double min, double max) {
+	return min + (max-min)*random_double();
+}
