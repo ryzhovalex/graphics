@@ -1,0 +1,100 @@
+/*
+Viewport — bridge between 2D image and 3D scene. It is a 2D surface, a rectangle,
+embedded in 3D space in front of the camera that represents the "window" the
+camera looks through.
+
+Each pixel in the 2D image corresponds to a tiny rectangular patch on that 3D viewport.
+
+We need viewport to map every pixel of image to a specific point on this 3D rectangle.
+Then, the ray from the camera center through that point gives the ray direction for 
+given pixel.
+
+Also worth knowing: nothing ever painted on the viewport. The viewport is purely
+a mathematical aiming grid, not a canvas or screen.
+
+So, the sequence:
+1. Camera shoots a ray through a pixel center on the viewport.
+2. The ray passes through the viewport and keeps going into the 3D scene.
+3. It hits a sphere (or misses). The hit determines the color for that pixel.
+4. That color is written to the 2D image (PPM output in our case), *not* on the viewport.
+5. The 2D image is what eventually gets displayed by other tools.
+*/
+
+#pragma once
+
+#include "hittable.h"
+
+// 1. Construct and dispatch rays into the world.
+// 2. Use the results of these rays to construct the rendered image.
+class Camera {
+	public:
+	double aspect_ratio = 1.0;
+	int image_width = 100;
+	void render(const Hittable& world) {
+		initialize();
+		
+		std::cout << "P3\n" << image_width << ' ' << image_height << "\n255\n";
+	
+		for (int j = 0; j < image_height; j++) {
+			for (int i = 0; i < image_width; i++) {
+				auto pixel_center = pixel00_loc + (i * pixel_delta_u) + (j * pixel_delta_v);
+				auto ray_direction = pixel_center - center;
+				Ray r(center, ray_direction);
+	
+				Color pixel_color = ray_color(r, world);
+				write_color(std::cout, pixel_color);
+			}
+		}
+	}
+
+	private:
+	int image_height;
+	Point3 center;
+	Point3 pixel00_loc;
+	Vector3 pixel_delta_u;
+	Vector3 pixel_delta_v;
+	
+	void initialize() {
+		
+		image_height = int(image_width / aspect_ratio);
+		image_height = (image_height < 1) ? 1 : image_height;
+		
+		center = Point3(0, 0, 0);
+		
+		// Determine viewport dimensions.
+		auto focal_length = 1.0;
+		// choose arbitrary height, scale width to get the desired aspect ratio 
+		auto viewport_height = 2.0;
+		auto viewport_width = viewport_height * (double(image_width)/image_height);
+		// If you're wondering why we don't just use aspect_ratio when computing viewport_width, it's because the value set toaspect_ratio is the ideal ratio, it may not be the actual ratio between image_width and image_height. If image_height wasallowed to be real valued—rather than just an integer—then it would be fine to use aspect_ratio. But the actual ratiobetween image_width and image_height can vary based on two parts of the code. First, image_height is rounded down tothe nearest integer, which can increase the ratio. Second, we don't allow image_height to be less than one, which canalso change the actual aspect ratio.
+		
+		// calculate vectors across horizontal and down vertical viewport edges
+		auto viewport_u = Vector3(viewport_width, 0, 0);
+		auto viewport_v = Vector3(0, -viewport_height, 0);
+		
+		// Calculate horizontal and vertical delta vectors from pixel to pixel.
+		//
+		// u → how far to move in 3D to go one pixel right.
+		// v → how far to move in 3D to go one pixel down.
+		//
+		// So these are literally the *step sizes* across the 3D viewport corresponding to moving
+		// one pixel in the 2D image.
+		pixel_delta_u = viewport_u / image_width;
+		pixel_delta_v = viewport_v / image_height;
+
+		// calculate location of upper left pixel
+		auto viewport_upper_left = center - Vector3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
+		pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
+	}
+
+	Color ray_color(const Ray& r, const Hittable& world) const {
+		Hit_Record rec;
+		if (world.hit(r, Interval(0, infinity), rec)) {
+			return 0.5 * (rec.normal + Color(1,1,1));
+		}
+		
+		Vector3 unit_direction = unit_vector(r.direction());
+		auto a = 0.5*(unit_direction.y() + 1.0);
+		return (1.0-a)*Color(1.0, 1.0, 1.0) + a*Color(0.5, 0.7, 1.0);
+	}
+};

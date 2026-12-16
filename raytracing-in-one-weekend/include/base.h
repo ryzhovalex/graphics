@@ -36,3 +36,4 @@ inline void log(std::format_string<Args...> fmt, Args&&... args) {
     std::string msg = std::format(fmt, std::forward<Args>(args)...);
     std::fprintf(stderr, "%s\n", msg.c_str());
 }
+

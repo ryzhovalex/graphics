@@ -8,10 +8,9 @@
 // So r.at(t) is the exact 3D point on the surface of the sphere where the Ray hit.
 
 #include <iostream>
-#include "base.h"
-#include "vector.h"
-#include "color.h"
-#include "ray.h"
+#include "graphics.h"
+#include "hittable.h"
+#include "camera.h"
 
 // We are testing to see if a Ray intersects with the sphere by solving the quadratic equation
 // and seeing if a solution exists.
@@ -82,7 +81,7 @@ double hit_sphere(const Point3& center, double radius, const Ray& r) {
 	}
 }
 
-Color ray_color(const Ray& r) {
+Color ray_color_v1(const Ray& r) {
 	auto t = hit_sphere(Point3(0,0,-1), 0.5, r); 
 	if (t > 0.0) {
 		// N — surface normal. Unit-vector, points straight outward from the surface of the sphere.
@@ -124,59 +123,18 @@ Color ray_color(const Ray& r) {
 }
 
 int main() {
+	// World
+	Hittable_List world;
+	world.add(make_shared<Sphere>(Point3(0,0,-1), 0.5));
+	world.add(make_shared<Sphere>(Point3(0,-100.5,-1), 100));
 	
-	// Image
-	
-	auto aspect_ratio = 16.0 / 9.0;
-	int image_width = 256;
-	int image_height = int(image_width / aspect_ratio);
-	image_height = (image_height < 1) ? 1 : image_height;
-
-	
-	// Viewport, Camera
-
-	// choose arbitrary height, scale width to get the desired aspect ratio 
-	auto viewport_height = 2.0;
-	auto viewport_width = viewport_height * (double(image_width)/image_height);
-	// If you're wondering why we don't just use aspect_ratio when computing viewport_width, it's because the value set toaspect_ratio is the ideal ratio, it may not be the actual ratio between image_width and image_height. If image_height wasallowed to be real valued—rather than just an integer—then it would be fine to use aspect_ratio. But the actual ratiobetween image_width and image_height can vary based on two parts of the code. First, image_height is rounded down tothe nearest integer, which can increase the ratio. Second, we don't allow image_height to be less than one, which canalso change the actual aspect ratio.
-
-	auto focal_length = 1.0;
-	auto camera_center = Point3(0, 0, 0);
-
-	// calculate vectors across horizontal and down vertical viewport edges
-	auto viewport_u = Vector3(viewport_width, 0, 0);
-	auto viewport_v = Vector3(0, -viewport_height, 0);
-
-	// calculate horizontal and vertical delta vectors from pixel to pixel 
-	auto pixel_delta_u = viewport_u / image_width;
-	auto pixel_delta_v = viewport_v / image_height;
-
-	// calculate location of upper left pixel
-	auto viewport_upper_left = 
-		camera_center - Vector3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
-	auto pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
-
-	
-	// Render
-
-	std::cout << "P3\n" << image_width << ' ' << image_height << "\n255\n";
-
-	for (int j = 0; j < image_height; j++) {
-		std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
-		for (int i = 0; i < image_width; i++) {
-			auto pixel_center = pixel00_loc + (i * pixel_delta_u) + (j * pixel_delta_v);
-			auto ray_direction = pixel_center - camera_center;
-			Ray r(camera_center, ray_direction);
-
-			Color pixel_color = ray_color(r);
-			write_color(std::cout, pixel_color);
-		}
-	}
-
-	std::clog << "\rDone.\n";
-	
+	Camera cam;
+	cam.aspect_ratio = 16.0 / 9.0;
+	cam.image_width = 400;
+	cam.render(world);
 	
 	return 0;
 }
+
 
 

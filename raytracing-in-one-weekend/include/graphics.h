@@ -1,5 +1,30 @@
 #pragma once
 
+#include <cmath>
+#include <iostream>
+#include <limits>
+#include <memory>
+#include <iostream>
+#include "base.h"
+
+
+using std::make_shared;
+// Shared pointer is a pointer to some allocted type, with reference-counting semantics.
+// Every time you assign its value to another shared pointer, the reference count is incremented.
+// As shared pointers go out of scope, the reference count is decremented.
+// Once the count goes to zero, the object is safely deleted.
+using std::shared_ptr;
+
+const double infinity = std::numeric_limits<double>::infinity();
+const double pi = 3.1415926535897932385;
+
+inline double degrees_to_radians(double degrees) {
+	return degrees * pi / 180.0;
+}
+
+
+// Vector
+
 class Vector3 {
   public:
     double e[3];
@@ -95,3 +120,68 @@ inline Vector3 unit_vector(const Vector3& v) {
 }
 
 
+// Color
+
+using Color = Vector3;
+
+void write_color(std::ostream& out, const Color& pixel_color) {
+	auto r = pixel_color.x();
+	auto g = pixel_color.y();
+	auto b = pixel_color.z();
+	
+	// Translate the [0,1] component values to the byte range [0,255].
+	int rbyte = int(255.999 * r);
+	int gbyte = int(255.999 * g);
+	int bbyte = int(255.999 * b);
+	
+	// Write out the pixel Color components.
+	out << rbyte << ' ' << gbyte << ' ' << bbyte << '\n';
+}
+
+
+// Ray
+
+class Ray {
+	public:
+	Ray() {}
+	Ray(const Point3& origin, const Vector3& direction) : orig(origin), dir(direction) {}
+
+	const Point3& origin() const { return orig; }
+	const Vector3& direction() const { return dir; }
+
+	Point3 at(double t) const {
+		return orig + t*dir;
+	}
+
+	private:
+	Point3 orig;
+	Vector3 dir;
+};
+
+
+// Interval
+
+class Interval {
+	public:
+	double min, max;
+	
+	Interval() : min(+infinity), max(-infinity) {}  // default interval is empty
+	Interval(double min, double max) : min(min), max(max) {}
+
+	double size() const {
+		return max - min;
+	}
+
+	bool contains(double x) const {
+		return min <= x && x <= max;
+	}
+
+	bool surrounds(double x) const {
+		return min < x && x < max;
+	}
+
+	static const Interval empty, universe;
+};
+
+const Interval Interval::empty    = Interval(+infinity, -infinity);
+const Interval Interval::universe = Interval(-infinity, +infinity);
