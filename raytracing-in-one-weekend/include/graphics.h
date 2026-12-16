@@ -24,6 +24,40 @@ inline double degrees_to_radians(double degrees) {
 }
 
 
+// Interval
+
+class Interval {
+	public:
+	double min, max;
+	
+	Interval() : min(+infinity), max(-infinity) {}  // default interval is empty
+	Interval(double min, double max) : min(min), max(max) {}
+
+	double size() const {
+		return max - min;
+	}
+
+	bool contains(double x) const {
+		return min <= x && x <= max;
+	}
+
+	bool surrounds(double x) const {
+		return min < x && x < max;
+	}
+
+	double clamp(double x) const {
+		if (x < min) return min;
+		if (x > max) return max;
+		return x;
+	}
+
+	static const Interval empty, universe;
+};
+
+const Interval Interval::empty    = Interval(+infinity, -infinity);
+const Interval Interval::universe = Interval(-infinity, +infinity);
+
+
 // Vector
 
 class Vector3 {
@@ -129,13 +163,13 @@ void write_color(std::ostream& out, const Color& pixel_color) {
 	auto r = pixel_color.x();
 	auto g = pixel_color.y();
 	auto b = pixel_color.z();
+
+	static const Interval intensity(0.000, 0.999);
+	int rbyte = int(256 * intensity.clamp(r));
+	int gbyte = int(256 * intensity.clamp(g));
+	int bbyte = int(256 * intensity.clamp(b));
 	
-	// Translate the [0,1] component values to the byte range [0,255].
-	int rbyte = int(255.999 * r);
-	int gbyte = int(255.999 * g);
-	int bbyte = int(255.999 * b);
-	
-	// Write out the pixel Color components.
+	// Write out the pixel color components.
 	out << rbyte << ' ' << gbyte << ' ' << bbyte << '\n';
 }
 
@@ -160,34 +194,6 @@ class Ray {
 };
 
 
-// Interval
-
-class Interval {
-	public:
-	double min, max;
-	
-	Interval() : min(+infinity), max(-infinity) {}  // default interval is empty
-	Interval(double min, double max) : min(min), max(max) {}
-
-	double size() const {
-		return max - min;
-	}
-
-	bool contains(double x) const {
-		return min <= x && x <= max;
-	}
-
-	bool surrounds(double x) const {
-		return min < x && x < max;
-	}
-
-	static const Interval empty, universe;
-};
-
-const Interval Interval::empty    = Interval(+infinity, -infinity);
-const Interval Interval::universe = Interval(-infinity, +infinity);
-
-
 // Random
 
 // Random real in [0,1)
@@ -201,3 +207,4 @@ inline double random_double() {
 inline double random_double(double min, double max) {
 	return min + (max-min)*random_double();
 }
+
