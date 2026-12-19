@@ -194,11 +194,25 @@ inline Vector3 random_on_hemisphere(const Vector3& normal) {
 
 using Color = Vector3;
 
+inline f64 gamma_encoding(f64 linear_component) {
+	if (linear_component > 0) {
+		return std::sqrt(linear_component);
+	}	
+	return 0;
+}
+
 void write_color(std::ostream& out, const Color& pixel_color) {
+	// Retrieve values
 	auto r = pixel_color.x();
 	auto g = pixel_color.y();
 	auto b = pixel_color.z();
 
+	// Apply gamma encoding
+	r = gamma_encoding(r);
+	g = gamma_encoding(g);
+	b = gamma_encoding(b);
+
+	// Convert to [0.000,255.999] space
 	static const Interval intensity(0.000, 0.999);
 	int rbyte = int(256 * intensity.clamp(r));
 	int gbyte = int(256 * intensity.clamp(g));
@@ -227,4 +241,5 @@ class Ray {
 	Point3 orig;
 	Vector3 dir;
 };
+
 

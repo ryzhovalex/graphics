@@ -9,6 +9,7 @@ class Camera {
 	double aspect_ratio   = 1.0;
 	int image_width       = 100;
 	int samples_per_pixel = 10;
+	int max_depth         = 10;  // Maximum number of ray bounces into scene 
 	
 	void render(const Hittable& world) {
 		initialize();
@@ -20,7 +21,7 @@ class Camera {
 				Color pixel_color(0,0,0);
 				for (int sample = 0; sample < samples_per_pixel; sample++) {
 					Ray r = get_ray(i, j);	
-					pixel_color += ray_color(r, world);
+					pixel_color += ray_color(r, max_depth, world);
 				}
 				
 				auto pixel_center = pixel00_loc + (i * pixel_delta_u) + (j * pixel_delta_v);
@@ -97,7 +98,7 @@ class Camera {
 		return Vector3(random_double() - 0.5, random_double() - 0.5, 0);	
 	}
 
-	Color ray_color(const Ray& r, const Hittable& world) const {
+	Color ray_color(const Ray& r, int depth, const Hittable& world) const {
 
 		/*
 		1. The ray hits an object at point rec.p
@@ -105,7 +106,7 @@ class Camera {
 		3. It creates a new ray starting at the hit point `rec.p` going in that random dir
 		4. It calls `ray_color` recursively for this bouncing ray
 
-		The final returned color is one, that **attenuated** by the path of bounes that led to it,
+		The final returned color is one, that **attenuated** by the path of bounces that led to it,
 		because of unwrapping recursion.
 
 		So, we are tracing the path of light **backward** from the camera:
@@ -115,13 +116,18 @@ class Camera {
 		- the color of the pixel is the light, that traveled back along that entire path, reduced
 		  by absorption at each bounce
 		*/
+
+		if (depth <= 0) {
+			return Color(0,0,0);
+		}
 		
 		Hit_Record rec;
-		if (world.hit(r, Interval(0, infinity), rec)) {
-			Vector3 direction = random_on_hemisphere(rec.normal);
+		// address shadow acne
+		if (world.hit(r, Interval(0.001, infinity), rec)) {
+			Vector3 direction = rec.normal + random_unit_vector();
 			// recursively keep bouncing until a ray escapes to the sky
 			// every bounce a color is multiplied by 0.5 to simulate energy loss
-			return 0.5 * ray_color(Ray(rec.p, direction), world);
+			return 0.5 * ray_color(Ray(rec.p, direction), depth-1, world);
 		}
 		
 		Vector3 unit_direction = unit_vector(r.direction());
@@ -129,4 +135,8 @@ class Camera {
 		return (1.0-a)*Color(1.0, 1.0, 1.0) + a*Color(0.5, 0.7, 1.0);
 	}
 };
+
+
+
+
 
