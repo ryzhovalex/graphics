@@ -16,6 +16,9 @@ class Camera {
 	Point3  lookfrom = Point3(0,0,0);
 	Point3  lookat   = Point3(0,0,-1);
 	Vector3 vup      = Vector3(0,1,0);
+
+	f64 defocus_angle =  0;
+	f64 focus_dist    = 10;
 	
 	void render(const Hittable& world) {
 		initialize();
@@ -48,6 +51,8 @@ class Camera {
 	Vector3 pixel_delta_v;
 	f64 pixel_samples_scale;  // Color scale factor for a sum of pixel samples.
 	Vector3 u, v, w;
+	Vector3 defocus_disk_u;
+	Vector3 defocus_disk_v;
 	
 	void initialize() {
 		
@@ -59,14 +64,13 @@ class Camera {
 		center = lookfrom;
 		
 		// Determine viewport dimensions.
-		auto focal_length = (lookfrom - lookat).length();
 		
 		// vertical fov setup
 		auto theta = degrees_to_radians(vfov);
 		auto h = std::tan(theta/2);
 		
 		// choose arbitrary height, scale width to get the desired aspect ratio 
-		auto viewport_height = 2 * h * focal_length;
+		auto viewport_height = 2 * h * focus_dist;
 		auto viewport_width = viewport_height * (f64(image_width)/image_height);
 		// If you're wondering why we don't just use aspect_ratio when computing viewport_width, it's because the value set toaspect_ratio is the ideal ratio, it may not be the actual ratio between image_width and image_height. If image_height wasallowed to be real valued—rather than just an integer—then it would be fine to use aspect_ratio. But the actual ratiobetween image_width and image_height can vary based on two parts of the code. First, image_height is rounded down tothe nearest integer, which can increase the ratio. Second, we don't allow image_height to be less than one, which canalso change the actual aspect ratio.
 
@@ -89,18 +93,22 @@ class Camera {
 		pixel_delta_v = viewport_v / image_height;
 
 		// calculate location of upper left pixel
-		auto viewport_upper_left = center - (focal_length * w) - viewport_u/2 - viewport_v/2;
+		auto viewport_upper_left = center - (focus_dist * w) - viewport_u/2 - viewport_v/2;
 		pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
+
+		auto defocus_radius = focus_dist * std::tan(degrees_to_radians(defocus_angle / 2));
+		defocus_disk_u = u * defocus_radius;
+		defocus_disk_v = v * defocus_radius;
 	}
 
-	// Construct a camera ray originating from the origin and directed at randomly sampled
+	// Construct a camera ray originating from the defocus disk and directed at randomly sampled
 	// point around the pixel location i, j.
 	Ray get_ray(int i, int j) const {
 		auto offset = sample_square();
 		auto pixel_sample = pixel00_loc
 		                  + ((i + offset.x()) * pixel_delta_u) 
 		                  + ((j + offset.y()) * pixel_delta_v); 
-		auto ray_origin = center;
+		auto ray_origin = (defocus_angle <= 0) ? center : defocus_disk_sample();
 		auto ray_direction = pixel_sample - ray_origin;
 		return Ray(ray_origin, ray_direction);
 	}
@@ -108,6 +116,11 @@ class Camera {
 	// Return vector to random point in the [-.5,-.5]-[+.5,+.5] unit square.
 	Vector3 sample_square() const {
 		return Vector3(random_double() - 0.5, random_double() - 0.5, 0);	
+	}
+
+	Point3 defocus_disk_sample() const {
+		auto p = random_in_unit_disk();
+		return center + (p[0] * defocus_disk_u) + (p[1] * defocus_disk_v);
 	}
 
 	Color ray_color(const Ray& r, int depth, const Hittable& world) const {

@@ -36,6 +36,9 @@ int main() {
 	camera.lookat   = Point3(0, 0, -1);
 	camera.vup      = Vector3(0, 1, 0);
 	
+	camera.defocus_angle = 10.0;
+	camera.focus_dist    = 3.4;
+	
 	camera.render(world);
 	
 	return 0;
