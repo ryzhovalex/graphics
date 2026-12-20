@@ -7,10 +7,15 @@
 // 2. Use the results of these rays to construct the rendered image.
 class Camera {
 	public:
-	double aspect_ratio   = 1.0;
+	f64 aspect_ratio   = 1.0;
 	int image_width       = 100;
 	int samples_per_pixel = 10;
 	int max_depth         = 10;  // Maximum number of ray bounces into scene 
+	
+	f64 vfov = 90;
+	Point3  lookfrom = Point3(0,0,0);
+	Point3  lookat   = Point3(0,0,-1);
+	Vector3 vup      = Vector3(0,1,0);
 	
 	void render(const Hittable& world) {
 		initialize();
@@ -41,7 +46,8 @@ class Camera {
 	Point3 pixel00_loc;
 	Vector3 pixel_delta_u;
 	Vector3 pixel_delta_v;
-	double pixel_samples_scale;  // Color scale factor for a sum of pixel samples.
+	f64 pixel_samples_scale;  // Color scale factor for a sum of pixel samples.
+	Vector3 u, v, w;
 	
 	void initialize() {
 		
@@ -49,19 +55,28 @@ class Camera {
 		image_height = (image_height < 1) ? 1 : image_height;
 
 		pixel_samples_scale = 1.0 / samples_per_pixel;
-		
-		center = Point3(0, 0, 0);
+
+		center = lookfrom;
 		
 		// Determine viewport dimensions.
-		auto focal_length = 1.0;
+		auto focal_length = (lookfrom - lookat).length();
+		
+		// vertical fov setup
+		auto theta = degrees_to_radians(vfov);
+		auto h = std::tan(theta/2);
+		
 		// choose arbitrary height, scale width to get the desired aspect ratio 
-		auto viewport_height = 2.0;
-		auto viewport_width = viewport_height * (double(image_width)/image_height);
+		auto viewport_height = 2 * h * focal_length;
+		auto viewport_width = viewport_height * (f64(image_width)/image_height);
 		// If you're wondering why we don't just use aspect_ratio when computing viewport_width, it's because the value set toaspect_ratio is the ideal ratio, it may not be the actual ratio between image_width and image_height. If image_height wasallowed to be real valued—rather than just an integer—then it would be fine to use aspect_ratio. But the actual ratiobetween image_width and image_height can vary based on two parts of the code. First, image_height is rounded down tothe nearest integer, which can increase the ratio. Second, we don't allow image_height to be less than one, which canalso change the actual aspect ratio.
+
+		w = unit_vector(lookfrom - lookat);
+		u = unit_vector(cross(vup, w));
+		v = cross(w, u);
 		
 		// calculate vectors across horizontal and down vertical viewport edges
-		auto viewport_u = Vector3(viewport_width, 0, 0);
-		auto viewport_v = Vector3(0, -viewport_height, 0);
+		auto viewport_u = viewport_width * u;
+		auto viewport_v = viewport_height * -v;
 		
 		// Calculate horizontal and vertical delta vectors from pixel to pixel.
 		//
@@ -74,11 +89,7 @@ class Camera {
 		pixel_delta_v = viewport_v / image_height;
 
 		// calculate location of upper left pixel
-		auto viewport_upper_left = 
-			// move along negative Z-axis to reach the viewport plane
-			center - Vector3(0, 0, focal_length)
-			// move top-left edge to reach the corner
-			- viewport_u/2 - viewport_v/2;
+		auto viewport_upper_left = center - (focal_length * w) - viewport_u/2 - viewport_v/2;
 		pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 	}
 
@@ -144,6 +155,7 @@ class Camera {
 		return (1.0-a)*Color(1.0, 1.0, 1.0) + a*Color(0.5, 0.7, 1.0);
 	}
 };
+
 
 
 
