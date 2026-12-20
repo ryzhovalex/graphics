@@ -199,6 +199,13 @@ inline Vector3 reflect(const Vector3& v, const Vector3& n) {
 	return v - 2*dot(v,n)*n;
 }
 
+inline Vector3 refract(const Vector3& v, const Vector3& n, f64 etai_over_etat) {
+	auto cos_theta = std::fmin(dot(-v, n), 1.0);		
+	Vector3 r_perp = etai_over_etat * (v + cos_theta*n);
+	Vector3 r_parallel = -std::sqrt(std::fabs(1.0 - r_perp.length_squared())) * n;
+	return r_perp + r_parallel;
+}
+
 
 // Color
 
@@ -251,6 +258,7 @@ class Ray {
 	Point3 orig;
 	Vector3 dir;
 };
+
 
 
 
