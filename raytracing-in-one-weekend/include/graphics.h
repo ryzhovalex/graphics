@@ -112,6 +112,12 @@ class Vector3 {
         return e[0]*e[0] + e[1]*e[1] + e[2]*e[2];
     }
 
+    // return true if vector is close to zero in all dimensions
+    bool near_zero() const {
+    	auto s = 1e-8;
+    	return (std::fabs(e[0]) < s) && (std::fabs(e[1]) < s) && (std::fabs(e[2]) < s);
+    }
+
     static Vector3 random() {
     	return Vector3(random_double(), random_double(), random_double());
     }
@@ -189,6 +195,10 @@ inline Vector3 random_on_hemisphere(const Vector3& normal) {
 	}
 }
 
+inline Vector3 reflect(const Vector3& v, const Vector3& n) {
+	return v - 2*dot(v,n)*n;
+}
+
 
 // Color
 
@@ -241,5 +251,6 @@ class Ray {
 	Point3 orig;
 	Vector3 dir;
 };
+
 
 

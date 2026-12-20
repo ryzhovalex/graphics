@@ -1,6 +1,7 @@
 #pragma once
 
 #include "hittable.h"
+#include "material.h"
 
 // 1. Construct and dispatch rays into the world.
 // 2. Use the results of these rays to construct the rendered image.
@@ -122,12 +123,20 @@ class Camera {
 		}
 		
 		Hit_Record rec;
-		// address shadow acne
+		// address shadow acne by having 0.001
 		if (world.hit(r, Interval(0.001, infinity), rec)) {
-			Vector3 direction = rec.normal + random_unit_vector();
+			Ray scattered;
+			Color attenuation;
+
+			if (rec.material->scatter(r, rec, attenuation, scattered)) {
+				return attenuation * ray_color(scattered, depth-1, world);
+			}
+			return Color(0,0,0);
+			
+			// Vector3 direction = rec.normal + random_unit_vector();
 			// recursively keep bouncing until a ray escapes to the sky
 			// every bounce a color is multiplied by 0.5 to simulate energy loss
-			return 0.5 * ray_color(Ray(rec.p, direction), depth-1, world);
+			// return 0.5 * ray_color(Ray(rec.p, direction), depth-1, world);
 		}
 		
 		Vector3 unit_direction = unit_vector(r.direction());
@@ -135,6 +144,7 @@ class Camera {
 		return (1.0-a)*Color(1.0, 1.0, 1.0) + a*Color(0.5, 0.7, 1.0);
 	}
 };
+
 
 
 

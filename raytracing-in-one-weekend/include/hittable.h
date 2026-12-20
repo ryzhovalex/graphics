@@ -4,12 +4,15 @@
 #include <vector>
 #include "graphics.h"
 
+class Material;
+
 class Hit_Record {
 	public:
 	Point3 p;
 	Vector3 normal;
 	double t;
 	bool front_face;
+	shared_ptr<Material> material;	
 
 	// Ensure that rec.normal always points against the ray.
 	//
@@ -71,7 +74,9 @@ class Hittable_List : public Hittable {
 
 class Sphere : public Hittable {
 	public:
-	Sphere(const Point3& center, double radius) : center(center), radius(std::fmax(0,radius)) {}
+	Sphere(
+		const Point3& center, double radius, shared_ptr<Material> material
+	) : center(center), radius(std::fmax(0,radius)), material(material) {}
 
 	bool hit(const Ray& r, Interval ray_t, Hit_Record& rec) const override {
 		Vector3 oc = center - r.origin();
@@ -105,6 +110,7 @@ class Sphere : public Hittable {
 		// so dividing by radius effectively makes it unit length
 		Vector3 outward_normal = (rec.p - center) / radius;
 		rec.set_face_normal(r, outward_normal);
+		rec.material = material;
 
 		return true;
 	}
@@ -112,4 +118,6 @@ class Sphere : public Hittable {
 	private:
 	Point3 center;
 	double radius;
+	shared_ptr<Material> material;
 };
+
