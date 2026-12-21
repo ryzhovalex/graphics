@@ -6,7 +6,7 @@
 // 1. Construct and dispatch rays into the world.
 // 2. Use the results of these rays to construct the rendered image.
 class Camera {
-	public:
+public:
 	f64 aspect_ratio   = 1.0;
 	int image_width       = 100;
 	int samples_per_pixel = 10;
@@ -43,7 +43,7 @@ class Camera {
 		}
 	}
 
-	private:
+private:
 	int image_height;
 	Point3 center;
 	Point3 pixel00_loc;
@@ -110,7 +110,8 @@ class Camera {
 		                  + ((j + offset.y()) * pixel_delta_v); 
 		auto ray_origin = (defocus_angle <= 0) ? center : defocus_disk_sample();
 		auto ray_direction = pixel_sample - ray_origin;
-		return Ray(ray_origin, ray_direction);
+		auto ray_time = random_double();
+		return Ray(ray_origin, ray_direction, ray_time);
 	}
 
 	// Return vector to random point in the [-.5,-.5]-[+.5,+.5] unit square.
@@ -168,6 +169,7 @@ class Camera {
 		return (1.0-a)*Color(1.0, 1.0, 1.0) + a*Color(0.5, 0.7, 1.0);
 	}
 };
+
 
 
 

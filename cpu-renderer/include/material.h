@@ -30,7 +30,7 @@ class Lambertian : public Material {
 		if (scatter_direction.near_zero()) {
 			scatter_direction = rec.normal;
 		}
-		scattered = Ray(rec.p, scatter_direction);
+		scattered = Ray(rec.p, scatter_direction, r.time);
 		attenuation = albedo;
 		return true;
 	}
@@ -48,7 +48,7 @@ class Metal : public Material {
 	) const override {
 		Vector3 reflected = reflect(r.direction(), rec.normal);
 		reflected = unit_vector(reflected) + (fuzz * random_unit_vector());
-		scattered = Ray(rec.p, reflected);
+		scattered = Ray(rec.p, reflected, r.time);
 		attenuation = albedo;
 		// ensure after fuzzing we still on the right side of the surface
 		return dot(scattered.direction(), rec.normal) > 0;
@@ -83,7 +83,7 @@ class Dielectric : public Material {
 			direction = refract(unit_direction, rec.normal, ri);
 		}
 
-		scattered = Ray(rec.p, direction);
+		scattered = Ray(rec.p, direction, r.time);
 		return true;
 	}
 
@@ -97,3 +97,4 @@ class Dielectric : public Material {
 		return r0 + (1-r0) * std::pow((1 - cosine), 5);
 	}
 };
+

@@ -73,13 +73,24 @@ class Hittable_List : public Hittable {
 };
 
 class Sphere : public Hittable {
-	public:
+public:
 	Sphere(
-		const Point3& center, double radius, shared_ptr<Material> material
-	) : center(center), radius(std::fmax(0,radius)), material(material) {}
+		const Point3& static_center, 
+		f64 radius, 
+		shared_ptr<Material> material
+	) : center(static_center, Vector3(0,0,0)), radius(std::fmax(0,radius)), material(material) {}
+	Sphere(
+		const Point3& center1, 
+		const Point3& center2, 
+		f64 radius, 
+		shared_ptr<Material> material
+	) : center(center1, center2 - center1), radius(std::fmax(0,radius)), material(material) {}
+
 
 	bool hit(const Ray& r, Interval ray_t, Hit_Record& rec) const override {
-		Vector3 oc = center - r.origin();
+		// same sphere appears at different positions for different rays → motion blur
+		Point3 current_center = center.at(r.time);
+		Vector3 oc = current_center - r.origin();
 		auto a = r.direction().length_squared();
 		auto h = dot(r.direction(), oc);
 		auto c = oc.length_squared() - radius*radius;
@@ -108,16 +119,17 @@ class Sphere : public Hittable {
 		//
 		// length of such vector equals to radius, 
 		// so dividing by radius effectively makes it unit length
-		Vector3 outward_normal = (rec.p - center) / radius;
+		Vector3 outward_normal = (rec.p - current_center) / radius;
 		rec.set_face_normal(r, outward_normal);
 		rec.material = material;
 
 		return true;
 	}
 
-	private:
-	Point3 center;
-	double radius;
+private:
+	Ray center;
+	f64 radius;
 	shared_ptr<Material> material;
 };
+
 

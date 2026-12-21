@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <format>
 #include <utility>
+#include <string>
 
 // Signed integers
 using i8  = std::int8_t;
@@ -30,10 +31,30 @@ using f64 = double;
 static_assert(sizeof(f32) == 4, "f32 must be 32 bits");
 static_assert(sizeof(f64) == 8, "f64 must be 64 bits");
 
+using str = std::string;
+template<class T>
+using vec = std::vector<T>;
+
+#define check(expr) do { if (!(expr)) return false; } while (0)
+// maybe, in future:
+// #define CHECK_LOG(expr) do { if (!(expr)) { log(#expr); return false; } } while (0)
+
+#define checkc(expr) do { if (!(expr)) return 1; } while (0)
+
+inline str nice_u64(u64 n) {
+	str s = std::to_string(n);
+	for (int i = static_cast<int>(s.size()) - 3; i > 0; i -= 3) {
+		s.insert(static_cast<usize>(i), ",");
+	}
+	return s;
+}
+
 // Type-safe formatted logging to stderr (with automatic newline)
+// @todo: change it to faster and less overhead lib
 template <typename... Args>
 inline void log(std::format_string<Args...> fmt, Args&&... args) {
-    std::string msg = std::format(fmt, std::forward<Args>(args)...);
+    str msg = std::format(fmt, std::forward<Args>(args)...);
     std::fprintf(stderr, "%s\n", msg.c_str());
 }
+
 
