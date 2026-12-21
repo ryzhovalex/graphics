@@ -1,13 +1,16 @@
 set shell := ["nu", "-c"]
 tev_path := "e:/tev/tev.exe"
+target_name := "cpu-renderer"
 
 default: run
 
 build:
-	scons
+	scons mode=release
 
 run: build
-	./bin/Raycasting.exe o> ./bin/image.ppm
+	./bin/{{target_name}}.exe o> ./bin/image.ppm
 	{{tev_path}} ./bin/image.ppm
+
+
 
 
