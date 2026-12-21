@@ -36,13 +36,14 @@ env = Environment(
 	TARGET_ARCH="x86_64",
 	CXXFLAGS=cxx_flags,
 	CPPDEFINES=defines,
-	CPPPATH=["include"],
+	CPPPATH=["include", "src"],
 	LIBS=["user32"],
     LINKFLAGS=link_flags,
 )
 VariantDir("int", "src", duplicate=0)
 sources = Glob("int/*.cpp")
 env.Program(target=f"bin/{TARGET_NAME}", source=sources)
+
 
 
 

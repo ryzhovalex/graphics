@@ -3,6 +3,7 @@
 #include <memory>
 #include <vector>
 #include "graphics.h"
+#include "aabb.h"
 
 class Material;
 
@@ -35,16 +36,16 @@ class Hit_Record {
 };
 
 class Hittable {
-	public:
+public:
 	virtual ~Hittable() = default;
 	// tmin and tmax defines where hit counts so tmin < t < tmax
 	virtual bool hit(const Ray& r, Interval ray_t, Hit_Record& rec) const = 0;
+	virtual AABB bounding_box() const = 0;
 };
 
 class Hittable_List : public Hittable {
-	public:
-	// std::vector is a generic array-like collection of an arbitrary type.
-	std::vector<shared_ptr<Hittable>> objects;
+public:
+	vector<shared_ptr<Hittable>> objects;
 
 	Hittable_List() {}
 	Hittable_List(shared_ptr<Hittable> object) { add(object); }
@@ -53,6 +54,7 @@ class Hittable_List : public Hittable {
 
 	void add(shared_ptr<Hittable> object) {
 		objects.push_back(object);
+		bbox = AABB(bbox, object->bounding_box());
 	}
 
 	// Go through object and determine which of them is *closest* hit by given ray in the
@@ -70,21 +72,43 @@ class Hittable_List : public Hittable {
 		}
 		return hit_anything;
 	}
+
+	AABB bounding_box() const override {
+		return bbox;
+	}
+private:
+	AABB bbox;
 };
 
 class Sphere : public Hittable {
 public:
+	// Stationary sphere
 	Sphere(
 		const Point3& static_center, 
 		f64 radius, 
 		shared_ptr<Material> material
-	) : center(static_center, Vector3(0,0,0)), radius(std::fmax(0,radius)), material(material) {}
+	) : center(static_center, Vector3(0,0,0)), radius(std::fmax(0,radius)), material(material) {
+		auto rvec = Vector3(radius, radius, radius);
+		bbox = AABB(static_center - rvec, static_center + rvec);
+	}
+
+	// Moving sphere
 	Sphere(
 		const Point3& center1, 
 		const Point3& center2, 
 		f64 radius, 
 		shared_ptr<Material> material
-	) : center(center1, center2 - center1), radius(std::fmax(0,radius)), material(material) {}
+	) : center(center1, center2 - center1), radius(std::fmax(0,radius)), material(material) {
+		// compute box around time=0 and time=1 boxes
+		auto rvec = Vector3(radius, radius, radius);
+		AABB box1(center.at(0) - rvec, center.at(0) + rvec);
+		AABB box2(center.at(1) - rvec, center.at(1) + rvec);
+		bbox = AABB(box1, box2);
+	}
+
+	AABB bounding_box() const override {
+		return bbox;
+	}
 
 
 	bool hit(const Ray& r, Interval ray_t, Hit_Record& rec) const override {
@@ -130,6 +154,9 @@ private:
 	Ray center;
 	f64 radius;
 	shared_ptr<Material> material;
+	AABB bbox;
 };
+
+
 
 

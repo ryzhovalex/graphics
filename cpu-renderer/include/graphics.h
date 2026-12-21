@@ -7,13 +7,7 @@
 #include <iostream>
 #include <random>
 #include "base.h"
-
-
-using std::make_shared;
-using std::shared_ptr;
-
-const double infinity = std::numeric_limits<double>::infinity();
-const double pi = 3.1415926535897932385;
+#include "interval.h"
 
 inline double degrees_to_radians(double degrees) {
 	return degrees * pi / 180.0;
@@ -34,39 +28,12 @@ inline double random_double(double min, double max) {
 	return min + (max-min)*random_double();
 }
 
+// Random integer in [min,max]
+inline int random_int(int min, int max) {
+	return int(random_double(min, max+1));	
+}
 
-// Interval
 
-class Interval {
-	public:
-	double min, max;
-	
-	Interval() : min(+infinity), max(-infinity) {}  // default interval is empty
-	Interval(double min, double max) : min(min), max(max) {}
-
-	double size() const {
-		return max - min;
-	}
-
-	bool contains(double x) const {
-		return min <= x && x <= max;
-	}
-
-	bool surrounds(double x) const {
-		return min < x && x < max;
-	}
-
-	double clamp(double x) const {
-		if (x < min) return min;
-		if (x > max) return max;
-		return x;
-	}
-
-	static const Interval empty, universe;
-};
-
-const Interval Interval::empty    = Interval(+infinity, -infinity);
-const Interval Interval::universe = Interval(-infinity, +infinity);
 
 
 // Vector
@@ -286,6 +253,7 @@ private:
 	Point3 orig;
 	Vector3 dir;
 };
+
 
 
 

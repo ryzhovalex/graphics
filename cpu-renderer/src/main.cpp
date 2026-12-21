@@ -4,6 +4,7 @@
 #include "camera.h"
 #include "material.h"
 #include <chrono>
+#include "bvh.h"
 
 void dev() {
     Hittable_List world;
@@ -49,6 +50,8 @@ void dev() {
     auto material3 = make_shared<Metal>(Color(0.7, 0.6, 0.5), 0.0);
     world.add(make_shared<Sphere>(Point3(4, 1, 0), 1.0, material3));
 
+    world = Hittable_List(make_shared<Bvh_Node>(world));
+    
     Camera cam;
     cam.aspect_ratio     = 16.0 / 9.0;
     cam.image_width      = 400;
@@ -75,6 +78,7 @@ int main() {
 	
 	return 0;
 }
+
 
 
 

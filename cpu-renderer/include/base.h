@@ -7,6 +7,13 @@
 #include <utility>
 #include <string>
 
+using std::make_shared;
+using std::shared_ptr;
+using std::vector;
+
+const double infinity = std::numeric_limits<double>::infinity();
+const double pi = 3.1415926535897932385;
+
 // Signed integers
 using i8  = std::int8_t;
 using i16 = std::int16_t;
@@ -32,8 +39,6 @@ static_assert(sizeof(f32) == 4, "f32 must be 32 bits");
 static_assert(sizeof(f64) == 8, "f64 must be 64 bits");
 
 using str = std::string;
-template<class T>
-using vec = std::vector<T>;
 
 #define check(expr) do { if (!(expr)) return false; } while (0)
 // maybe, in future:
@@ -56,5 +61,6 @@ inline void log(std::format_string<Args...> fmt, Args&&... args) {
     str msg = std::format(fmt, std::forward<Args>(args)...);
     std::fprintf(stderr, "%s\n", msg.c_str());
 }
+
 
 
