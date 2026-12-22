@@ -220,11 +220,11 @@ void write_color(std::ostream& out, const Color& pixel_color) {
 static u64 rays  = 0;
 static u64 rays2 = 1;
 
-inline void count_ray() {
+inline void CountRay() {
 	if (++rays == 0) ++rays2;
 }
 
-inline void print_ray_count() {
+inline void PrintRayCount() {
 	Log("Total rays: {} x {}", NiceU64(rays2), NiceU64(rays));	
 }
 
@@ -234,13 +234,13 @@ public:
 	
 	// I haven't noticed much of a performance cost counting rays. We will have to adapt it
 	// for multithreading later though.
-	Ray() {count_ray();}
+	Ray() {CountRay();}
 	Ray(
 		const Point3& origin, const Vector3& direction, f64 time
-	): orig(origin), dir(direction), time(time) {count_ray();}
+	): orig(origin), dir(direction), time(time) {CountRay();}
 	Ray(
 		const Point3& origin, const Vector3& direction
-	): orig(origin), dir(direction) {count_ray();}
+	): orig(origin), dir(direction) {CountRay();}
 
 	const Point3& origin() const { return orig; }
 	const Vector3& direction() const { return dir; }
@@ -253,6 +253,7 @@ private:
 	Point3 orig;
 	Vector3 dir;
 };
+
 
 
 

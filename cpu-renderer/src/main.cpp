@@ -6,7 +6,7 @@
 #include "bvh.h"
 #include "Texture.h"
 
-void dev() {
+void Dev() {
     HittableList world;
 
     auto Checker = MakeSharedPointer<CheckerTexture>(
@@ -79,9 +79,9 @@ void dev() {
 int main() {
 
 	auto t0 = std::chrono::steady_clock::now();
-	dev();
+	Dev();
 	auto t1 = std::chrono::steady_clock::now();
-	print_ray_count();
+	PrintRayCount();
 	std::chrono::duration<f64> elapsed = t1 - t0;
 	Log("Render time: {:.3f}s", elapsed.count());
 	
