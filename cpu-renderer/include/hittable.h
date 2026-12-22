@@ -40,21 +40,21 @@ public:
 	virtual ~Hittable() = default;
 	// tmin and tmax defines where hit counts so tmin < t < tmax
 	virtual bool hit(const Ray& r, Interval ray_t, Hit_Record& rec) const = 0;
-	virtual AABB bounding_box() const = 0;
+	virtual AABB BoundingBox() const = 0;
 };
 
-class Hittable_List : public Hittable {
+class HittableList : public Hittable {
 public:
 	vector<shared_ptr<Hittable>> objects;
 
-	Hittable_List() {}
-	Hittable_List(shared_ptr<Hittable> object) { add(object); }
+	HittableList() {}
+	HittableList(shared_ptr<Hittable> object) { add(object); }
 
 	void clear() { objects.clear(); }
 
 	void add(shared_ptr<Hittable> object) {
 		objects.push_back(object);
-		bbox = AABB(bbox, object->bounding_box());
+		bbox = AABB(bbox, object->BoundingBox());
 	}
 
 	// Go through object and determine which of them is *closest* hit by given ray in the
@@ -73,7 +73,7 @@ public:
 		return hit_anything;
 	}
 
-	AABB bounding_box() const override {
+	AABB BoundingBox() const override {
 		return bbox;
 	}
 private:
@@ -106,7 +106,7 @@ public:
 		bbox = AABB(box1, box2);
 	}
 
-	AABB bounding_box() const override {
+	AABB BoundingBox() const override {
 		return bbox;
 	}
 

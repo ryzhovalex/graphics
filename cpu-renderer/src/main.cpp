@@ -7,7 +7,7 @@
 #include "bvh.h"
 
 void dev() {
-    Hittable_List world;
+    HittableList world;
 
     auto ground_material = make_shared<Lambertian>(Color(0.5, 0.5, 0.5));
     world.add(make_shared<Sphere>(Point3(0, -1000, 0), 1000, ground_material));
@@ -50,7 +50,7 @@ void dev() {
     auto material3 = make_shared<Metal>(Color(0.7, 0.6, 0.5), 0.0);
     world.add(make_shared<Sphere>(Point3(4, 1, 0), 1.0, material3));
 
-    world = Hittable_List(make_shared<Bvh_Node>(world));
+    world = HittableList(make_shared<BvhNode>(world));
     
     Camera cam;
     cam.aspect_ratio     = 16.0 / 9.0;
@@ -78,6 +78,7 @@ int main() {
 	
 	return 0;
 }
+
 
 
 

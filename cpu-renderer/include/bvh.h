@@ -4,14 +4,22 @@
 #include "hittable.h"
 #include <algorithm>
 
-class Bvh_Node : public Hittable {
+class BvhNode : public Hittable {
 public:
-	Bvh_Node(Hittable_List list) : Bvh_Node(list.objects, 0, list.objects.size()) {}
+	BvhNode(HittableList list) : BvhNode(list.objects, 0, list.objects.size()) {}
 	
-	Bvh_Node(
+	// Build the bounding box of the span of source objects.
+	BvhNode(
 		vector<shared_ptr<Hittable>>& objects, usize start, usize end
 	) {
-		int axis = random_int(0, 2);	
+		// for optimization, we instead of taking random_int(0, 1) axis can split by the
+		// longest
+		bbox = AABB::empty;
+		for (usize objectIndex=start; objectIndex < end; objectIndex++) {
+			bbox = AABB(bbox, objects[objectIndex]->BoundingBox());
+		}
+		int axis = bbox.LongestAxis();
+		
 		auto comparator = (axis == 0) ? box_x_compare
 		                : (axis == 1) ? box_y_compare
 		                              : box_z_compare;
@@ -26,10 +34,9 @@ public:
 			std::sort(std::begin(objects) + start, std::begin(objects) + end, comparator);
 
 			auto mid = start + object_span/2;
-			left  = make_shared<Bvh_Node>(objects, start, mid);
-			right = make_shared<Bvh_Node>(objects, mid, end);
+			left  = make_shared<BvhNode>(objects, start, mid);
+			right = make_shared<BvhNode>(objects, mid, end);
 		}
-		bbox = AABB(left->bounding_box(), right->bounding_box());
 	}
 
 	bool hit(const Ray& r, Interval rt, Hit_Record& rec) const override {
@@ -41,7 +48,7 @@ public:
 		return hit_left || hit_right;
 	}
 
-	AABB bounding_box() const override { return bbox; }
+	AABB BoundingBox() const override { return bbox; }
 	
 private:
 	shared_ptr<Hittable> left;
@@ -51,8 +58,8 @@ private:
 	static bool box_compare(
 		const shared_ptr<Hittable> a, const shared_ptr<Hittable> b, int axis_index
 	) {
-		auto a_axis_interval = a->bounding_box().axis_interval(axis_index);
-		auto b_axis_interval = b->bounding_box().axis_interval(axis_index);
+		auto a_axis_interval = a->BoundingBox().axis_interval(axis_index);
+		auto b_axis_interval = b->BoundingBox().axis_interval(axis_index);
 		return a_axis_interval.min < b_axis_interval.min;
 	}
 
@@ -74,3 +81,4 @@ private:
 		return box_compare(a, b, 2);		
 	}
 };
+
