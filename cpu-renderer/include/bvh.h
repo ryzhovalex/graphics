@@ -10,7 +10,7 @@ public:
 	
 	// Build the bounding box of the span of source objects.
 	BvhNode(
-		Vector<SharedPointer<Hittable>>& objects, usize start, usize end
+		Vector<Shared<Hittable>>& objects, usize start, usize end
 	) {
 		// for optimization, we instead of taking random_int(0, 1) axis can split by the
 		// longest
@@ -34,8 +34,8 @@ public:
 			std::sort(std::begin(objects) + start, std::begin(objects) + end, comparator);
 
 			auto mid = start + object_span/2;
-			left  = MakeSharedPointer<BvhNode>(objects, start, mid);
-			right = MakeSharedPointer<BvhNode>(objects, mid, end);
+			left  = MakeShared<BvhNode>(objects, start, mid);
+			right = MakeShared<BvhNode>(objects, mid, end);
 		}
 	}
 
@@ -51,12 +51,12 @@ public:
 	AABB BoundingBox() const override { return bbox; }
 	
 private:
-	SharedPointer<Hittable> left;
-	SharedPointer<Hittable> right;
+	Shared<Hittable> left;
+	Shared<Hittable> right;
 	AABB bbox;
 
 	static bool box_compare(
-		const SharedPointer<Hittable> a, const SharedPointer<Hittable> b, int axis_index
+		const Shared<Hittable> a, const Shared<Hittable> b, int axis_index
 	) {
 		auto a_AxisInterval = a->BoundingBox().AxisInterval(axis_index);
 		auto b_AxisInterval = b->BoundingBox().AxisInterval(axis_index);
@@ -64,19 +64,19 @@ private:
 	}
 
 	static bool box_x_compare(
-		const SharedPointer<Hittable> a, const SharedPointer<Hittable> b
+		const Shared<Hittable> a, const Shared<Hittable> b
 	) {
 		return box_compare(a, b, 0);		
 	}
 	
 	static bool box_y_compare(
-		const SharedPointer<Hittable> a, const SharedPointer<Hittable> b
+		const Shared<Hittable> a, const Shared<Hittable> b
 	) {
 		return box_compare(a, b, 1);		
 	}
 	
 	static bool box_z_compare(
-		const SharedPointer<Hittable> a, const SharedPointer<Hittable> b
+		const Shared<Hittable> a, const Shared<Hittable> b
 	) {
 		return box_compare(a, b, 2);		
 	}

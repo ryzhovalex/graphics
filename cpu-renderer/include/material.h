@@ -22,8 +22,8 @@ class Material {
 
 class Lambertian : public Material {
 public:
-	Lambertian(const Color& albedo) : Tex(MakeSharedPointer<SolidColor>(albedo)) {}
-	Lambertian(SharedPointer<Texture> Tex) : Tex(Tex) {}
+	Lambertian(const Color& albedo) : Tex(MakeShared<SolidColor>(albedo)) {}
+	Lambertian(Shared<Texture> Tex) : Tex(Tex) {}
 
 	bool scatter(
 		const Ray& r, const HitRecord& rec, Color& attenuation, Ray& scattered
@@ -38,7 +38,7 @@ public:
 	}
 
 private:
-	SharedPointer<Texture> Tex;
+	Shared<Texture> Tex;
 };
 
 class Metal : public Material {
@@ -99,6 +99,8 @@ class Dielectric : public Material {
 		return r0 + (1-r0) * std::pow((1 - cosine), 5);
 	}
 };
+
+
 
 
 

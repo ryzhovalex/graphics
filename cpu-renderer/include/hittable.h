@@ -12,7 +12,7 @@ class HitRecord {
 	Vector3 normal;
 	double t;
 	bool front_face;
-	SharedPointer<Material> material;	
+	Shared<Material> material;	
 	f64 u;
 	f64 v;
 
@@ -46,14 +46,14 @@ public:
 
 class HittableList : public Hittable {
 public:
-	Vector<SharedPointer<Hittable>> objects;
+	Vector<Shared<Hittable>> objects;
 
 	HittableList() {}
-	HittableList(SharedPointer<Hittable> object) { add(object); }
+	HittableList(Shared<Hittable> object) { add(object); }
 
 	void clear() { objects.clear(); }
 
-	void add(SharedPointer<Hittable> object) {
+	void add(Shared<Hittable> object) {
 		objects.push_back(object);
 		bbox = AABB(bbox, object->BoundingBox());
 	}
@@ -87,7 +87,7 @@ public:
 	Sphere(
 		const Point3& static_center, 
 		f64 radius, 
-		SharedPointer<Material> material
+		Shared<Material> material
 	) : center(static_center, Vector3(0,0,0)), radius(std::fmax(0,radius)), material(material) {
 		auto rvec = Vector3(radius, radius, radius);
 		bbox = AABB(static_center - rvec, static_center + rvec);
@@ -98,7 +98,7 @@ public:
 		const Point3& center1, 
 		const Point3& center2, 
 		f64 radius, 
-		SharedPointer<Material> material
+		Shared<Material> material
 	) : center(center1, center2 - center1), radius(std::fmax(0,radius)), material(material) {
 		// compute box around time=0 and time=1 boxes
 		auto rvec = Vector3(radius, radius, radius);
@@ -154,9 +154,10 @@ public:
 private:
 	Ray center;
 	f64 radius;
-	SharedPointer<Material> material;
+	Shared<Material> material;
 	AABB bbox;
 };
+
 
 
 

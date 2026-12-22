@@ -21,22 +21,25 @@ private:
 
 class CheckerTexture : public Texture {
 public:
-	CheckerTexture(f64 scale, SharedPointer<Texture> even, SharedPointer<Texture> odd)
-		: invScale(1.0 / scale), even(even), odd(odd) {}
+	CheckerTexture(f64 scale, Shared<Texture> even, Shared<Texture> odd)
+		: InvScale(1.0 / scale), even(even), odd(odd) {}
+	
 	CheckerTexture(f64 scale, const Color& c1, const Color& c2)
 		: CheckerTexture(
-			scale, MakeSharedPointer<SolidColor>(c1), MakeSharedPointer<SolidColor>(c2)
+			scale, MakeShared<SolidColor>(c1), MakeShared<SolidColor>(c2)
 		) {}
 	
 	Color Value(f64 u, f64 v, const Point3& p) const override {
-		auto x = int(std::floor(invScale * p.x()));
-		auto y = int(std::floor(invScale * p.y()));
-		auto z = int(std::floor(invScale * p.z()));
+		auto x = int(std::floor(InvScale * p.x()));
+		auto y = int(std::floor(InvScale * p.y()));
+		auto z = int(std::floor(InvScale * p.z()));
 		bool isEven = (x + y + z) % 2 == 0;
 		return isEven ? even->Value(u, v, p) : odd->Value(u, v, p);
 	}
 private:
-	f64 invScale;
-	SharedPointer<Texture> even;
-	SharedPointer<Texture> odd;
+	f64 InvScale;
+	Shared<Texture> even;
+	Shared<Texture> odd;
 };
+
+

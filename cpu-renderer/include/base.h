@@ -19,11 +19,13 @@
 #include <sstream>
 #include <cassert>
 #include <memory>
+#include <functional>
 
 #define String                std::string
 #define Vector                std::vector
-#define SharedPointer         std::shared_ptr
-#define MakeSharedPointer     std::make_shared
+#define Shared                std::shared_ptr
+#define MakeShared            std::make_shared
+#define Function              std::function
 
 const double infinity = std::numeric_limits<double>::infinity();
 const double pi = 3.1415926535897932385;
@@ -75,6 +77,7 @@ inline void Log(std::format_string<Args...> fmt, Args&&... args) {
     str msg = std::format(fmt, std::forward<Args>(args)...);
     std::fprintf(stderr, "%s\n", msg.c_str());
 }
+
 
 
 
