@@ -1,6 +1,7 @@
 #pragma once
 
 #include "interval.h"
+#include "base.h"
 
 class AABB {
 public:
@@ -23,7 +24,7 @@ public:
 		z = Interval(box0.z, box1.z);
 	}
 	
-	const Interval& axis_interval(int n) const {
+	const Interval& AxisInterval(int n) const {
 		if (n == 1) return y;
 		if (n == 2) return z;
 		return x;
@@ -34,7 +35,7 @@ public:
 		const Vector3& ray_dir = r.direction();
 
 		for (int axis = 0; axis < 3; axis++) {
-			const Interval& ax = axis_interval(axis);	
+			const Interval& ax = AxisInterval(axis);	
 			const f64 adinv = 1.0 / ray_dir[axis];
 
 			auto t0 = (ax.min - ray_orig[axis]) * adinv;

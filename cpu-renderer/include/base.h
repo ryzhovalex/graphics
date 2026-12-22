@@ -1,15 +1,29 @@
 #pragma once
 
+// The idea is to include many things and support wide lexicon while maybe sacrificing some
+// compilation speed. End-users of this header should consider adjusting it to their own needs.
+
+#include <iostream>
+#include <chrono>
 #include <cstdint>
 #include <cstddef>
 #include <cstdio>
 #include <format>
 #include <utility>
 #include <string>
+#include <cctype>
+#include <algorithm>
+#include <unordered_map>
+#include <optional>
+#include <fstream>
+#include <sstream>
+#include <cassert>
+#include <memory>
 
-using std::make_shared;
-using std::shared_ptr;
-using std::vector;
+#define String                std::string
+#define Vector                std::vector
+#define SharedPointer         std::shared_ptr
+#define MakeSharedPointer     std::make_shared
 
 const double infinity = std::numeric_limits<double>::infinity();
 const double pi = 3.1415926535897932385;
@@ -40,13 +54,13 @@ static_assert(sizeof(f64) == 8, "f64 must be 64 bits");
 
 using str = std::string;
 
-#define check(expr) do { if (!(expr)) return false; } while (0)
+#define Check(expr) do { if (!(expr)) return false; } while (0)
 // maybe, in future:
-// #define CHECK_LOG(expr) do { if (!(expr)) { log(#expr); return false; } } while (0)
+// #define CHECK_LOG(expr) do { if (!(expr)) { Log(#expr); return false; } } while (0)
 
-#define checkc(expr) do { if (!(expr)) return 1; } while (0)
+#define Checkc(expr) do { if (!(expr)) return 1; } while (0)
 
-inline str nice_u64(u64 n) {
+inline str NiceU64(u64 n) {
 	str s = std::to_string(n);
 	for (int i = static_cast<int>(s.size()) - 3; i > 0; i -= 3) {
 		s.insert(static_cast<usize>(i), ",");
@@ -57,10 +71,11 @@ inline str nice_u64(u64 n) {
 // Type-safe formatted logging to stderr (with automatic newline)
 // @todo: change it to faster and less overhead lib
 template <typename... Args>
-inline void log(std::format_string<Args...> fmt, Args&&... args) {
+inline void Log(std::format_string<Args...> fmt, Args&&... args) {
     str msg = std::format(fmt, std::forward<Args>(args)...);
     std::fprintf(stderr, "%s\n", msg.c_str());
 }
+
 
 
 

@@ -225,7 +225,7 @@ inline void count_ray() {
 }
 
 inline void print_ray_count() {
-	log("Total rays: {} x {}", nice_u64(rays2), nice_u64(rays));	
+	Log("Total rays: {} x {}", NiceU64(rays2), NiceU64(rays));	
 }
 
 class Ray {

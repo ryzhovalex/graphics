@@ -2,7 +2,7 @@
 
 #include "aabb.h"
 #include "hittable.h"
-#include <algorithm>
+#include "base.h"
 
 class BvhNode : public Hittable {
 public:
@@ -10,7 +10,7 @@ public:
 	
 	// Build the bounding box of the span of source objects.
 	BvhNode(
-		vector<shared_ptr<Hittable>>& objects, usize start, usize end
+		Vector<SharedPointer<Hittable>>& objects, usize start, usize end
 	) {
 		// for optimization, we instead of taking random_int(0, 1) axis can split by the
 		// longest
@@ -34,12 +34,12 @@ public:
 			std::sort(std::begin(objects) + start, std::begin(objects) + end, comparator);
 
 			auto mid = start + object_span/2;
-			left  = make_shared<BvhNode>(objects, start, mid);
-			right = make_shared<BvhNode>(objects, mid, end);
+			left  = MakeSharedPointer<BvhNode>(objects, start, mid);
+			right = MakeSharedPointer<BvhNode>(objects, mid, end);
 		}
 	}
 
-	bool hit(const Ray& r, Interval rt, Hit_Record& rec) const override {
+	bool hit(const Ray& r, Interval rt, HitRecord& rec) const override {
 		if (!bbox.hit(r, rt)) return false;
 		
 		bool hit_left = left->hit(r, rt, rec);
@@ -51,32 +51,32 @@ public:
 	AABB BoundingBox() const override { return bbox; }
 	
 private:
-	shared_ptr<Hittable> left;
-	shared_ptr<Hittable> right;
+	SharedPointer<Hittable> left;
+	SharedPointer<Hittable> right;
 	AABB bbox;
 
 	static bool box_compare(
-		const shared_ptr<Hittable> a, const shared_ptr<Hittable> b, int axis_index
+		const SharedPointer<Hittable> a, const SharedPointer<Hittable> b, int axis_index
 	) {
-		auto a_axis_interval = a->BoundingBox().axis_interval(axis_index);
-		auto b_axis_interval = b->BoundingBox().axis_interval(axis_index);
-		return a_axis_interval.min < b_axis_interval.min;
+		auto a_AxisInterval = a->BoundingBox().AxisInterval(axis_index);
+		auto b_AxisInterval = b->BoundingBox().AxisInterval(axis_index);
+		return a_AxisInterval.min < b_AxisInterval.min;
 	}
 
 	static bool box_x_compare(
-		const shared_ptr<Hittable> a, const shared_ptr<Hittable> b
+		const SharedPointer<Hittable> a, const SharedPointer<Hittable> b
 	) {
 		return box_compare(a, b, 0);		
 	}
 	
 	static bool box_y_compare(
-		const shared_ptr<Hittable> a, const shared_ptr<Hittable> b
+		const SharedPointer<Hittable> a, const SharedPointer<Hittable> b
 	) {
 		return box_compare(a, b, 1);		
 	}
 	
 	static bool box_z_compare(
-		const shared_ptr<Hittable> a, const shared_ptr<Hittable> b
+		const SharedPointer<Hittable> a, const SharedPointer<Hittable> b
 	) {
 		return box_compare(a, b, 2);		
 	}

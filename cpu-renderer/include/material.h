@@ -7,36 +7,38 @@ For our program, material needs to do two things:
 #pragma once
 
 #include "hittable.h"
+#include "Texture.h"
 
 class Material {
 	public:
 	virtual ~Material() = default;
 
 	virtual bool scatter(
-		const Ray& r, const Hit_Record& rec, Color& attenuation, Ray& scattered
+		const Ray& r, const HitRecord& rec, Color& attenuation, Ray& scattered
 	) const {
 		return false;	
 	}
 };
 
 class Lambertian : public Material {
-	public:
-	Lambertian(const Color& albedo) : albedo(albedo) {}
+public:
+	Lambertian(const Color& albedo) : Tex(MakeSharedPointer<SolidColor>(albedo)) {}
+	Lambertian(SharedPointer<Texture> Tex) : Tex(Tex) {}
 
 	bool scatter(
-		const Ray& r, const Hit_Record& rec, Color& attenuation, Ray& scattered
+		const Ray& r, const HitRecord& rec, Color& attenuation, Ray& scattered
 	) const override {
 		auto scatter_direction = rec.normal + random_unit_vector();
 		if (scatter_direction.near_zero()) {
 			scatter_direction = rec.normal;
 		}
 		scattered = Ray(rec.p, scatter_direction, r.time);
-		attenuation = albedo;
+		attenuation = Tex->Value(rec.u, rec.v, rec.p);
 		return true;
 	}
 
-	private:
-	Color albedo;
+private:
+	SharedPointer<Texture> Tex;
 };
 
 class Metal : public Material {
@@ -44,7 +46,7 @@ class Metal : public Material {
 	Metal(const Color& albedo, f64 fuzz) : albedo(albedo), fuzz(fuzz < 1 ? fuzz : 1) {}
 
 	bool scatter(
-		const Ray& r, const Hit_Record& rec, Color& attenuation, Ray& scattered
+		const Ray& r, const HitRecord& rec, Color& attenuation, Ray& scattered
 	) const override {
 		Vector3 reflected = reflect(r.direction(), rec.normal);
 		reflected = unit_vector(reflected) + (fuzz * random_unit_vector());
@@ -64,7 +66,7 @@ class Dielectric : public Material {
 	Dielectric(f64 refraction_index) : refraction_index(refraction_index) {}
 
 	bool scatter(
-		const Ray& r, const Hit_Record& rec, Color& attenuation, Ray& scattered
+		const Ray& r, const HitRecord& rec, Color& attenuation, Ray& scattered
 	) const override {
 		// attenuation is always 1 — the glass surface absorbs nothing
 		attenuation = Color(1.0, 1.0, 1.0);
@@ -97,5 +99,7 @@ class Dielectric : public Material {
 		return r0 + (1-r0) * std::pow((1 - cosine), 5);
 	}
 };
+
+
 
 

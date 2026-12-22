@@ -1,19 +1,20 @@
 #pragma once
 
-#include <memory>
-#include <vector>
 #include "graphics.h"
 #include "aabb.h"
+#include "base.h"
 
 class Material;
 
-class Hit_Record {
+class HitRecord {
 	public:
 	Point3 p;
 	Vector3 normal;
 	double t;
 	bool front_face;
-	shared_ptr<Material> material;	
+	SharedPointer<Material> material;	
+	f64 u;
+	f64 v;
 
 	// Ensure that rec.normal always points against the ray.
 	//
@@ -39,28 +40,28 @@ class Hittable {
 public:
 	virtual ~Hittable() = default;
 	// tmin and tmax defines where hit counts so tmin < t < tmax
-	virtual bool hit(const Ray& r, Interval ray_t, Hit_Record& rec) const = 0;
+	virtual bool hit(const Ray& r, Interval ray_t, HitRecord& rec) const = 0;
 	virtual AABB BoundingBox() const = 0;
 };
 
 class HittableList : public Hittable {
 public:
-	vector<shared_ptr<Hittable>> objects;
+	Vector<SharedPointer<Hittable>> objects;
 
 	HittableList() {}
-	HittableList(shared_ptr<Hittable> object) { add(object); }
+	HittableList(SharedPointer<Hittable> object) { add(object); }
 
 	void clear() { objects.clear(); }
 
-	void add(shared_ptr<Hittable> object) {
+	void add(SharedPointer<Hittable> object) {
 		objects.push_back(object);
 		bbox = AABB(bbox, object->BoundingBox());
 	}
 
 	// Go through object and determine which of them is *closest* hit by given ray in the
 	// given range tmin..tmax, if anything.
-	bool hit(const Ray& r, Interval ray_t, Hit_Record& rec) const override {
-		Hit_Record temp_rec;
+	bool hit(const Ray& r, Interval ray_t, HitRecord& rec) const override {
+		HitRecord temp_rec;
 		bool hit_anything = false;
 		auto closest_so_far = ray_t.max;
 		for (const auto& object : objects) {
@@ -86,7 +87,7 @@ public:
 	Sphere(
 		const Point3& static_center, 
 		f64 radius, 
-		shared_ptr<Material> material
+		SharedPointer<Material> material
 	) : center(static_center, Vector3(0,0,0)), radius(std::fmax(0,radius)), material(material) {
 		auto rvec = Vector3(radius, radius, radius);
 		bbox = AABB(static_center - rvec, static_center + rvec);
@@ -97,7 +98,7 @@ public:
 		const Point3& center1, 
 		const Point3& center2, 
 		f64 radius, 
-		shared_ptr<Material> material
+		SharedPointer<Material> material
 	) : center(center1, center2 - center1), radius(std::fmax(0,radius)), material(material) {
 		// compute box around time=0 and time=1 boxes
 		auto rvec = Vector3(radius, radius, radius);
@@ -111,7 +112,7 @@ public:
 	}
 
 
-	bool hit(const Ray& r, Interval ray_t, Hit_Record& rec) const override {
+	bool hit(const Ray& r, Interval ray_t, HitRecord& rec) const override {
 		// same sphere appears at different positions for different rays → motion blur
 		Point3 current_center = center.at(r.time);
 		Vector3 oc = current_center - r.origin();
@@ -153,9 +154,10 @@ public:
 private:
 	Ray center;
 	f64 radius;
-	shared_ptr<Material> material;
+	SharedPointer<Material> material;
 	AABB bbox;
 };
+
 
 
 

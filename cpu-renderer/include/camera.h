@@ -147,7 +147,7 @@ private:
 			return Color(0,0,0);
 		}
 		
-		Hit_Record rec;
+		HitRecord rec;
 		// address shadow acne by having 0.001
 		if (world.hit(r, Interval(0.001, infinity), rec)) {
 			Ray scattered;
